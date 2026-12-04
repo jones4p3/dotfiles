@@ -1,0 +1,12 @@
+# ~/.zprofile -> ~/.dotfiles/zsh/zprofile
+# Wird einmal pro Login-Shell gelesen (auf dem Mac: jedes Terminal-Fenster).
+# Hier steht nur, was vom Betriebssystem abhaengt.
+
+if [[ $OSTYPE == darwin* ]]; then
+  # Homebrew
+  [[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
+
+  # Python 3.13 (Installer von python.org)
+  [[ -d /Library/Frameworks/Python.framework/Versions/3.13/bin ]] &&
+    export PATH="/Library/Frameworks/Python.framework/Versions/3.13/bin:$PATH"
+fi

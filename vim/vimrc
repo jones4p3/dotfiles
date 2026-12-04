@@ -1,0 +1,5 @@
+" Use <leader>y to copy to system clipboard
+vnoremap <D-c>y "+y
+
+" Use <leader>p to paste from system clipboard
+map  <D-v>p "+p

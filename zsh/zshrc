@@ -1,0 +1,59 @@
+# ~/.zshrc -> ~/.dotfiles/zsh/zshrc
+# Wird von jeder interaktiven zsh gelesen.
+
+# ---------- History ----------
+HISTFILE=~/.zsh_history
+HISTSIZE=50000
+SAVEHIST=10000
+setopt SHARE_HISTORY          # History zwischen offenen Terminals teilen
+setopt EXTENDED_HISTORY       # Zeitstempel mitspeichern
+setopt HIST_IGNORE_DUPS       # direkte Wiederholungen nicht speichern
+setopt HIST_IGNORE_SPACE      # Befehle mit fuehrendem Leerzeichen nicht speichern
+setopt HIST_VERIFY            # !!-Ersetzungen erst anzeigen, dann ausfuehren
+
+# ---------- Verhalten ----------
+setopt AUTO_CD                # Ordnername allein wechselt ins Verzeichnis
+export EDITOR=vim
+source ~/.dotfiles/zsh/vi-mode.zsh
+
+# Pfeil hoch/runter sucht in der History nach dem bereits getippten Anfang
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search
+bindkey '^[OA' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search
+bindkey '^[OB' down-line-or-beginning-search
+
+# ---------- Completion ----------
+autoload -Uz compinit && compinit
+zstyle ':completion:*' menu select                          # Auswahl mit Tab/Pfeiltasten
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'   # Gross-/Kleinschreibung egal
+
+# ---------- Prompt ----------
+# Aufbau, Farben und Git-Anzeige stehen in zsh/prompt.zsh.
+source ~/.dotfiles/zsh/prompt.zsh
+
+# ---------- Werkzeuge ----------
+export PATH="$HOME/.local/bin:$PATH"
+# Jede Datei in zsh/tools prueft selbst, ob ihr Werkzeug installiert ist.
+for f in ~/.dotfiles/zsh/tools/*.zsh(N); do source $f; done
+unset f
+typeset -U path PATH          # doppelte PATH-Eintraege entfernen
+
+# ---------- Aliase (gemeinsam mit bash) ----------
+[[ -r ~/.dotfiles/shell/aliases.sh ]] && source ~/.dotfiles/shell/aliases.sh
+
+# ---------- Nur diese Maschine ----------
+# Tokens, Keys und alles Maschinenspezifische gehoeren in ~/.zshrc.local.
+# Die Datei liegt nicht im Repo.
+[[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
+
+# ---------- Plugins (optional) ----------
+# install.sh legt sie unter ~/.zsh/plugins ab. Fehlen sie, laeuft alles trotzdem.
+zsh_plugins=~/.zsh/plugins
+[[ -r $zsh_plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
+  source $zsh_plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+# syntax-highlighting muss als Letztes geladen werden
+[[ -r $zsh_plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] &&
+  source $zsh_plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
