@@ -1,5 +1,13 @@
-" Use <leader>y to copy to system clipboard
-vnoremap <D-c>y "+y
+" Zeilennummern anzeigen
+set number
 
-" Use <leader>p to paste from system clipboard
-map  <D-v>p "+p
+" Farben je nach Programmiersprache; Dateityp wird automatisch erkannt
+syntax on
+filetype plugin indent on
+
+" System-Zwischenablage (braucht ein vim mit +clipboard). <leader> ist die Taste \
+" <leader>y kopiert die Auswahl
+vnoremap <leader>y "+y
+" <leader>p fuegt ein, im Normal-Modus und ueber eine Auswahl
+nnoremap <leader>p "+p
+vnoremap <leader>p "+p
