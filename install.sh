@@ -21,6 +21,7 @@ link() {
 link zsh/zshrc    .zshrc
 link zsh/zprofile .zprofile
 link vim/vimrc    .vimrc
+link bash/bashrc  .bashrc
 
 # zsh-Plugins holen, falls sie fehlen (optional, braucht git und Netz)
 PLUGINS="$HOME/.zsh/plugins"

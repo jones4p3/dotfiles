@@ -1,0 +1,163 @@
+# ~/.bashrc -> ~/.dotfiles/bash/bashrc
+# Bash-Gegenstueck zu zsh/zshrc, fuer Maschinen ohne zsh (meist Server).
+# Laeuft ab bash 3.2. Die Cursor-Form braucht bash 4.4, AUTO_CD bash 4.0.
+
+# Nur fuer interaktive Shells: scp, rsync und Skripte ueberspringen den Rest.
+case $- in *i*) ;; *) return ;; esac
+
+# ---------- History ----------
+HISTSIZE=50000
+HISTFILESIZE=10000
+HISTCONTROL=ignoredups:ignorespace   # keine direkten Wiederholungen, nichts mit fuehrendem Leerzeichen
+HISTTIMEFORMAT='%F %T  '             # Zeitstempel mitspeichern
+shopt -s histappend                  # an die History-Datei anhaengen statt sie zu ueberschreiben
+shopt -s histverify                  # !!-Ersetzungen erst anzeigen, dann ausfuehren
+# Das Teilen zwischen offenen Terminals passiert in prompt_update (siehe Prompt).
+
+# ---------- Verhalten ----------
+shopt -s autocd 2>/dev/null          # Ordnername allein wechselt ins Verzeichnis
+shopt -s checkwinsize                # Zeilenbreite nach Fenster-Aenderung neu lesen
+export EDITOR=vim
+set -o vi                            # vi-Tasten in der Kommandozeile; v im Normal-Modus oeffnet vim
+
+# Pfeil hoch/runter sucht in der History nach dem bereits getippten Anfang
+bind -m vi-insert '"\e[A": history-search-backward'
+bind -m vi-insert '"\eOA": history-search-backward'
+bind -m vi-insert '"\e[B": history-search-forward'
+bind -m vi-insert '"\eOB": history-search-forward'
+
+# Cursor zeigt den Modus: Balken beim Einfuegen, Block im Normal-Modus (ab bash 4.4)
+if (( BASH_VERSINFO[0] > 4 || ( BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 4 ) )); then
+  bind 'set show-mode-in-prompt on'
+  bind 'set vi-ins-mode-string \1\e[6 q\2'
+  bind 'set vi-cmd-mode-string \1\e[2 q\2'
+  bind 'set keyseq-timeout 50'       # Esc reagiert nach 50 ms statt nach 0,5 s
+  PS0='\e[2 q'                       # vor dem Start eines Programms wieder auf Block stellen
+fi
+
+# ---------- Completion ----------
+bind 'set completion-ignore-case on'                      # Gross-/Kleinschreibung egal
+bind 'set show-all-if-ambiguous on'                       # Liste sofort zeigen
+bind 'set menu-complete-display-prefix on' 2>/dev/null
+bind -m vi-insert 'TAB: menu-complete'                    # Tab blaettert durch die Treffer
+bind -m vi-insert '"\e[Z": menu-complete-backward' 2>/dev/null   # Shift+Tab zurueck
+
+# Erweiterte Completion (git, ssh, ...), falls das Paket bash-completion installiert ist
+for f in /usr/share/bash-completion/bash_completion /etc/bash_completion \
+         /opt/homebrew/etc/profile.d/bash_completion.sh; do
+  if [ -r "$f" ]; then . "$f"; break; fi
+done
+unset f
+
+# ---------- Prompt ----------
+# Aufbau:  Uhrzeit [user@host] [Python-Umgebung] Pfad(Git-Status) ❯
+# Teile in [] erscheinen nur bei Bedarf: user@host per SSH, die Python-Umgebung
+# nur, wenn eine aktiv ist. Der Git-Teil fehlt ausserhalb von Repos.
+# Beispiel:  14:10:46  Py cra  ~/Coding/cra(main?1) ❯
+# Bash kennt keinen rechten Prompt, deshalb steht alles links.
+
+# Farben (0-255), dieselben wie in zsh/prompt.zsh
+prompt_c_dir=39          # Pfad
+prompt_c_paren=244       # Klammern um den Git-Teil
+prompt_c_branch=76       # Branch-Name
+prompt_c_changed=178     # geaenderte Dateien
+prompt_c_untracked=39    # neue Dateien
+prompt_c_venv_bg=238     # Hintergrund der Python-Umgebung
+prompt_c_venv_fg=252     # Schrift der Python-Umgebung
+prompt_c_time=66         # Uhrzeit
+
+# Git-Teil: (branch⇣1⇡2+3!4?5)
+#   ⇣ hinter dem Remote   ⇡ voraus   + vorgemerkt (staged)   ! geaendert   ? neu (untracked)
+prompt_git_update() {
+  prompt_g_open='' prompt_g_branch='' prompt_g_ab=''
+  prompt_g_changed='' prompt_g_untracked='' prompt_g_close=''
+  local out
+  out=$(command git status --porcelain=v2 --branch 2>/dev/null) || return 0
+
+  local line branch='' oid='' ahead=0 behind=0 staged=0 changed=0 untracked=0 a b
+  while IFS= read -r line; do
+    case $line in
+      '# branch.oid '*)  oid=${line#'# branch.oid '} ;;
+      '# branch.head '*) branch=${line#'# branch.head '} ;;
+      '# branch.ab '*)
+        read -r _ _ a b <<< "$line"
+        ahead=${a#+}
+        behind=${b#-}
+        ;;
+      '1 '*|'2 '*)
+        [[ ${line:2:1} != . ]] && (( staged += 1 ))
+        [[ ${line:3:1} != . ]] && (( changed += 1 ))
+        ;;
+      'u '*) (( changed += 1 )) ;;
+      '? '*) (( untracked += 1 )) ;;
+    esac
+  done <<< "$out"
+
+  [[ $branch == '(detached)' ]] && branch="@${oid:0:7}"
+
+  prompt_g_open='('
+  prompt_g_branch=$branch
+  (( behind ))    && prompt_g_ab+="⇣${behind}"
+  (( ahead ))     && prompt_g_ab+="⇡${ahead}"
+  (( staged ))    && prompt_g_changed+="+${staged}"
+  (( changed ))   && prompt_g_changed+="!${changed}"
+  (( untracked )) && prompt_g_untracked="?${untracked}"
+  prompt_g_close=')'
+  return 0
+}
+
+# Python-Umgebung: " Py cra "
+# Heisst der Ordner der Umgebung nur .venv/venv/env, wird der Projektordner angezeigt.
+export VIRTUAL_ENV_DISABLE_PROMPT=1   # activate soll den Prompt nicht selbst aendern
+prompt_venv_update() {
+  prompt_venv=''
+  [[ -n $VIRTUAL_ENV ]] || return 0
+  local name=${VIRTUAL_ENV##*/} parent=${VIRTUAL_ENV%/*}
+  case $name in .venv|venv|.env|env) name=${parent##*/} ;; esac
+  prompt_venv=" Py ${name} "
+  return 0
+}
+
+# Laeuft vor jedem Prompt. Muss als Erstes den Status des letzten Befehls sichern.
+prompt_update() {
+  local last=$?
+  if (( last == 0 )); then prompt_status=$'\e[32m'; else prompt_status=$'\e[31m'; fi
+  history -a; history -n              # History zwischen offenen Terminals teilen
+  prompt_git_update
+  prompt_venv_update
+}
+PROMPT_COMMAND="prompt_update${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
+
+prompt_fg() { printf '\\[\\e[38;5;%sm\\]' "$1"; }
+prompt_off='\[\e[0m\]'
+prompt_host=''
+[[ -n $SSH_CONNECTION ]] && prompt_host='\[\e[35m\]\u@\h\[\e[0m\] '
+prompt_char='❯'
+(( EUID == 0 )) && prompt_char='#'
+
+# Die Variablen mit \$ werden erst beim Anzeigen eingesetzt. Ihr Inhalt (z. B. ein
+# Branch-Name) wird dabei nur als Text behandelt, nie als Befehl ausgefuehrt.
+PS1="$(prompt_fg $prompt_c_time)\t${prompt_off} ${prompt_host}"
+PS1+="\[\e[48;5;${prompt_c_venv_bg}m\e[38;5;${prompt_c_venv_fg}m\]\${prompt_venv}${prompt_off}\${prompt_venv:+ }"
+PS1+="$(prompt_fg $prompt_c_dir)\w"
+PS1+="$(prompt_fg $prompt_c_paren)\${prompt_g_open}"
+PS1+="$(prompt_fg $prompt_c_branch)\${prompt_g_branch}\${prompt_g_ab}"
+PS1+="$(prompt_fg $prompt_c_changed)\${prompt_g_changed}"
+PS1+="$(prompt_fg $prompt_c_untracked)\${prompt_g_untracked}"
+PS1+="$(prompt_fg $prompt_c_paren)\${prompt_g_close}${prompt_off}"
+# Das Zeichen am Ende ist gruen, nach einem fehlgeschlagenen Befehl rot (als root: #).
+PS1+=" \[\${prompt_status}\]${prompt_char}${prompt_off} "
+unset -f prompt_fg
+unset prompt_off prompt_host prompt_char
+
+# ---------- Werkzeuge ----------
+# Die Bausteine in zsh/tools sind zsh-Syntax und werden hier nicht geladen.
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH" ;; esac
+
+# ---------- Aliase (gemeinsam mit zsh) ----------
+[ -r ~/.dotfiles/shell/aliases.sh ] && . ~/.dotfiles/shell/aliases.sh
+
+# ---------- Nur diese Maschine ----------
+# Tokens, Keys und alles Maschinenspezifische gehoeren in ~/.bashrc.local.
+# Die Datei liegt nicht im Repo.
+[ -r ~/.bashrc.local ] && . ~/.bashrc.local

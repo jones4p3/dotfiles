@@ -1,10 +1,10 @@
 # Prompt fuer die zsh. Wird aus zsh/zshrc geladen.
 #
-# Links:   [user@host] Pfad (Git-Status) ❯
+# Links:   [user@host] Pfad(Git-Status) ❯
 # Rechts:  [Python-Umgebung] Uhrzeit
 # Teile in [] erscheinen nur bei Bedarf: user@host per SSH, die Python-Umgebung
 # nur, wenn eine aktiv ist. Der Git-Teil fehlt ausserhalb von Repos.
-# Beispiel:  ~/Coding/cra (main?1) ❯                    Py cra  14:10:46
+# Beispiel:  ~/Coding/cra(main?1) ❯                     Py cra  14:10:46
 setopt PROMPT_SUBST
 autoload -Uz add-zsh-hook
 
@@ -55,7 +55,7 @@ prompt_git_update() {
   (( staged ))    && s+="%F{$prompt_c_changed}+${staged}%f"
   (( changed ))   && s+="%F{$prompt_c_changed}!${changed}%f"
   (( untracked )) && s+="%F{$prompt_c_untracked}?${untracked}%f"
-  prompt_git=" %F{$prompt_c_paren}(%f${s}%F{$prompt_c_paren})%f"
+  prompt_git="%F{$prompt_c_paren}(%f${s}%F{$prompt_c_paren})%f"
   return 0
 }
 

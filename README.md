@@ -20,6 +20,7 @@ ohne Netz laeuft die Shell trotzdem.
 - `zsh/tools/*.zsh`: ein Baustein pro Werkzeug (Android/Java, Node, bun, Ruby),
   wird aus `zsh/zshrc` geladen
 - `zsh/zprofile`: Pfade, die vom Betriebssystem abhaengen
+- `bash/bashrc`: dieselben Einstellungen fuer bash, fuer Maschinen ohne zsh
 - `shell/aliases.sh`: Aliase fuer zsh und bash
 - `vim/vimrc`: vim
 - `install.sh`: legt die Symlinks im Home-Verzeichnis an
@@ -28,8 +29,8 @@ Maschinenspezifisches und Secrets stehen in `~/.zshrc.local` (nicht im Repo).
 
 ## Was install.sh macht
 
-- Verlinkt `zsh/zshrc` nach `~/.zshrc`, `zsh/zprofile` nach `~/.zprofile` und
-  `vim/vimrc` nach `~/.vimrc`.
+- Verlinkt `zsh/zshrc` nach `~/.zshrc`, `zsh/zprofile` nach `~/.zprofile`,
+  `vim/vimrc` nach `~/.vimrc` und `bash/bashrc` nach `~/.bashrc`.
 - Liegt dort schon eine echte Datei, wird sie nach `<name>.backup-<Datum>-<Uhrzeit>`
   verschoben und nicht ueberschrieben.
 - Klont `zsh-autosuggestions` und `zsh-syntax-highlighting` nach `~/.zsh/plugins`,

@@ -1,0 +1,14 @@
+# Maschinenspezifisches, z. B. zshrc.local oder foo.local.zsh
+*.local
+*.local.*
+
+# env-Dateien mit Secrets
+.env
+.env.*
+
+# Virtuelle Envs
+.venv/
+venv/
+
+# macOS
+.DS_Store
