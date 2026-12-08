@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "fable",
+  "language": "German",
+  "editorMode": "vim",
+  "tui": "fullscreen",
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "bash /Users/jb/.claude/statusline-command.sh"
+  },
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
+  "remoteControlAtStartup": false,
+  "syncClaudeAiPlugins": false,
+  "enabledPlugins": {
+    "cc-plugin-agents-md@builtin": true,
+    "cc-plugin-you-should-know@builtin": true
+  },
+  "permissions": {
+    "ask": [
+      "Bash(*eas submit*)",
+      "Bash(*eas build*)",
+      "Bash(*eas update*)",
+      "Bash(*npm publish*)"
+    ],
+    "deny": [
+      "Read(//**/.env)",
+      "Read(//**/.env.*)",
+      "Read(//**/secrets/**)",
+      "Read(~/.zshrc.local)",
+      "Read(~/.bashrc.local)",
+      "Read(~/.ssh/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.netrc)",
+      "Read(~/.npmrc)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.kube/**)",
+      "Read(~/.docker/config.json)",
+      "Read(~/.expo/state.json)",
+      "Read(~/Library/Keychains/**)"
+    ]
+  },
+  "autoMode": {
+    "environment": [
+      "$defaults",
+      "Deploy targets: EAS (Expo Application Services) via the eas CLI. Production build, submit and update profiles reach real app stores and real users.",
+      "Services holding production data: Supabase, Sentry, PostHog, RevenueCat. Treat them as read-only unless the user explicitly asks for a change.",
+      "Sensitive files: .env and .env.* files, Android keystores (*.keystore, *.jks) and Apple signing keys (*.p8, *.p12). Never commit or expose them."
+    ]
+  }
+}

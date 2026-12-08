@@ -57,3 +57,6 @@ zsh_plugins=~/.zsh/plugins
 # syntax-highlighting muss als Letztes geladen werden
 [[ -r $zsh_plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] &&
   source $zsh_plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+# direnv
+eval "$(direnv hook zsh)"

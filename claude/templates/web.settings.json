@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "ask": [
+      "Bash(*vercel deploy*)",
+      "Bash(*vercel --prod*)",
+      "Bash(*netlify deploy*)",
+      "Bash(*wrangler deploy*)",
+      "Bash(*firebase deploy*)"
+    ]
+  }
+}
